@@ -5,13 +5,13 @@ import android.view.*;
 import java.util.*;
 
 public class RobotView extends View {
- Canvas c; Paint p=new Paint(3); float W,H,S,ang=.55f,zoom=1,px=0,pz=3,downX,downY,lastX,lastY; int screen=0,credits,level,runs,sel; boolean moved,power; boolean[] parts=new boolean[5]; String msg=""; long until; SharedPreferences pref;
+ Canvas c; Paint p=new Paint(3); float W,H,S,ang=.55f,zoom=1,px=0,pz=3,downX,downY,lastX,lastY; int screen=0,credits,level,runs,sel; boolean moved,power; long trainingEnd=0; int trainingTarget=0; boolean[] parts=new boolean[5]; String msg=""; long until; SharedPreferences pref;
  String[] names={"Motherboard","CPU","RAM","GPU","Storage"}; int[] prices={15,25,15,30,15}, colors={0xff398779,0xffc6d5e1,0xffa580ef,0xff3e9cdd,0xffe2b45a};
  ArrayList<Hit> hits=new ArrayList<>(); ArrayList<Face> faces=new ArrayList<>();
  static class Hit{RectF r;int id;Hit(float x,float y,float w,float h,int i){r=new RectF(x,y,x+w,y+h);id=i;}}
  static class Face{float[] xy;float depth;int color;Face(float[] a,float d,int k){xy=a;depth=d;color=k;}}
- public RobotView(Context ctx){super(ctx);pref=ctx.getSharedPreferences("buildai",0);credits=pref.getInt("credits",100);level=pref.getInt("level",1);runs=pref.getInt("runs",0);power=pref.getBoolean("power",false);for(int i=0;i<5;i++)parts[i]=pref.getBoolean("part"+i,false);}
- void save(){SharedPreferences.Editor e=pref.edit().putInt("credits",credits).putInt("level",level).putInt("runs",runs).putBoolean("power",power);for(int i=0;i<5;i++)e.putBoolean("part"+i,parts[i]);e.apply();}
+ public RobotView(Context ctx){super(ctx);pref=ctx.getSharedPreferences("buildai",0);credits=pref.getInt("credits",100);level=pref.getInt("level",1);runs=pref.getInt("runs",0);power=pref.getBoolean("power",false);trainingEnd=pref.getLong("trainingEnd",0);trainingTarget=pref.getInt("trainingTarget",0);for(int i=0;i<5;i++)parts[i]=pref.getBoolean("part"+i,false);}
+ void save(){SharedPreferences.Editor e=pref.edit().putInt("credits",credits).putInt("level",level).putInt("runs",runs).putBoolean("power",power).putLong("trainingEnd",trainingEnd).putInt("trainingTarget",trainingTarget);for(int i=0;i<5;i++)e.putBoolean("part"+i,parts[i]);e.apply();}
  void toast(String s){msg=s;until=System.currentTimeMillis()+2200;}
  void rect(float x,float y,float w,float h,int col,float r){p.setColor(col);c.drawRoundRect(x,y,x+w,y+h,r,r,p);}
  void txt(String s,float x,float y,float size,int col,boolean bold){p.setColor(col);p.setTypeface(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT);p.setTextSize(size);c.drawText(s,x,y,p);}
@@ -42,9 +42,9 @@ public class RobotView extends View {
  for(int i=-5;i<5;i++)for(int j=-5;j<5;j++)cube(i, -.95f,j,1,.04f,1,((i+j)&1)==0?0xff35485c:0xff304256);
  cube(-5,-.9f,-5,10,2.5f,.12f,0xff43566d);cube(-5,-.9f,-5,.12f,2.5f,10,0xff394c61);
  for(int i=0;i<4;i++){cube(-4.5f+i*2.4f,.2f,-4.85f,1.7f,1.1f,.04f,0xff182c40);cube(-4.4f+i*2.4f,.3f,-4.78f,1.5f,.08f,.02f,0xff37cce5);}
- desk(-1.2f,-1.8f);cube(2,-.9f,-2,1.2f,1.4f,1.2f,0xff27384c);for(int i=0;i<4;i++)cube(2.1f,-.6f+i*.3f,-.78f,1,.07f,.03f,0xff48bcd8);
+ desk(-1.2f,-1.8f);cube(-4.5f,-.9f,-3.8f,1.1f,.8f,1.1f,0xff53697c);cube(-4.35f,-.08f,-3.65f,.8f,.05f,.8f,0xff55d4eb);cube(2,-.9f,-2,1.2f,1.4f,1.2f,0xff27384c);for(int i=0;i<4;i++)cube(2.1f,-.6f+i*.3f,-.78f,1,.07f,.03f,0xff48bcd8);
  flush();}
- protected void onDraw(Canvas canvas){c=canvas;W=getWidth();H=getHeight();if(H==0)return;S=H/600f;float w=W/S;c.drawColor(0xff101a28);c.save();c.scale(S,S);hits.clear();
+ protected void onDraw(Canvas canvas){c=canvas;if(trainingEnd>0&&System.currentTimeMillis()>=trainingEnd){runs++;credits+=trainingTarget;trainingEnd=0;trainingTarget=0;save();toast("Training complete! Reward collected");}W=getWidth();H=getHeight();if(H==0)return;S=H/600f;float w=W/S;c.drawColor(0xff101a28);c.save();c.scale(S,S);hits.clear();
  rect(0,0,w,60,0xff1c2b3d,0);txt("BUILD AN AI",18,39,25,0xff71e5ff,true);txt("$ "+credits+"    LVL "+level,w-205,39,19,0xffffcf76,true);
  if(screen==0){world(w);btn("BUILD PC",w-220,90,200,55,1,0xff176d89);btn("TRAIN AI",w-220,155,200,55,2,0xff5942a0);btn("UPGRADES",w-220,220,200,55,3,0xff36536c);
  btn("◀",20,465,55,52,31,0xff344e66);btn("▲",80,410,55,52,32,0xff344e66);btn("▼",80,465,55,52,33,0xff344e66);btn("▶",140,465,55,52,34,0xff344e66);
@@ -52,13 +52,13 @@ public class RobotView extends View {
  if(screen==1){setup(w*.32f,345,155*zoom,.75f,.8f,ang);cube(-.35f,-.2f,-.3f,2.2f,.15f,1.7f,0xff566d83);pc(0,0,0);flush();txt("PC WORKBENCH",20,92,21,0xffa9d9ed,true);
  for(int i=0;i<5;i++)btn(names[i]+(parts[i]?"  ON":"  $"+prices[i]),w-245,74+i*72,225,58,10+i,sel==i?0xff287a98:0xff293e54);
  btn(power?"POWER OFF":"POWER ON",w-245,440,225,48,20,0xff28795d);btn("BACK",16,540,100,43,4,0xff34485c);txt("Tap to install or remove  •  Drag to rotate",125,570,15,0xffb5ccdf,false);}
- if(screen==2){setup(w*.3f,330,115,0,0,ang);pc(0,0,0);flush();txt("AI TRAINING LAB",w*.52f,115,27,0xff8be8ff,true);txt("Training runs: "+runs,w*.52f,158,19,0xffc8dcec,false);txt(power?"Computer online":"Computer offline",w*.52f,195,18,0xffe8c27b,false);btn("TRAIN AI  +$40",w*.52f,225,210,55,21,0xff5942a0);btn("BACK",16,540,100,43,4,0xff34485c);}
+ if(screen==2){setup(w*.3f,330,115,0,0,ang);pc(0,0,0);flush();txt("AI TRAINING LAB",w*.52f,115,27,0xff8be8ff,true);txt("Training runs: "+runs,w*.52f,158,19,0xffc8dcec,false);txt(power?"Computer online":"Computer offline",w*.52f,195,18,0xffe8c27b,false);btn(trainingEnd>0?"TRAINING...":"TRAIN AI",w*.52f,225,210,55,21,0xff5942a0);if(trainingEnd>0)txt("Time left: "+Math.max(0,(trainingEnd-System.currentTimeMillis()+999)/1000)+"s",w*.52f,315,18,0xffe8c27b,false);else txt("Reward: $"+(40+5*(level-1)),w*.52f,315,18,0xffc8dcec,false);btn("BACK",16,540,100,43,4,0xff34485c);}
  if(screen==3){txt("LAB UPGRADES",30,120,29,0xff8be8ff,true);txt("Level "+level+"  •  Upgrade the lab for 50 credits",30,170,19,0xffc8dcec,false);btn("UPGRADE $50",30,220,220,55,22,0xff28795d);btn("BACK",16,540,100,43,4,0xff34485c);}
  if(System.currentTimeMillis()<until){rect(20,370,Math.min(w-40,470),43,0xff203a50,10);txt(msg,30,398,16,0xffffffff,true);}c.restore();postInvalidateDelayed(40);}
  public boolean back(){if(screen!=0){screen=0;invalidate();return true;}return false;}
  void action(int id){if(id>=10&&id<15){int i=id-10;sel=i;if(power){toast("Turn off power first");return;}if(parts[i]){parts[i]=false;credits+=prices[i];toast("Part removed; refunded");}else if(credits>=prices[i]){parts[i]=true;credits-=prices[i];toast(names[i]+" installed");}else toast("Not enough credits");}
- else if(id==20){if(power)power=false;else{for(boolean b:parts)if(!b){toast("Install all parts first");return;}power=true;toast("PC online");}}
- else if(id==21){if(power){runs++;credits+=40+5*(level-1);toast("Training complete");}else toast("Power on your PC first");}
+ else if(id==20){if(power&&trainingEnd>0){toast("Wait for training to finish");return;}if(power)power=false;else{for(boolean b:parts)if(!b){toast("Install all parts first");return;}power=true;toast("PC online");}}
+ else if(id==21){if(trainingEnd>0)toast("Training already running");else if(power){trainingTarget=40+5*(level-1);trainingEnd=System.currentTimeMillis()+15000;toast("Training started");}else toast("Power on your PC first");}
  else if(id==22){if(credits>=50){credits-=50;level++;toast("Lab upgraded");}else toast("Not enough credits");}
  else if(id==4)screen=0;else if(id>=1&&id<=3)screen=id;
  else if(id>=31&&id<=34){if(id==31)px-=.5f;if(id==34)px+=.5f;if(id==32)pz-=.5f;if(id==33)pz+=.5f;px=Math.max(-4,Math.min(4,px));pz=Math.max(-4,Math.min(4,pz));}save();}
