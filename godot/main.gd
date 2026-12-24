@@ -208,7 +208,7 @@ func rebuild():
   child.queue_free()
  if mode == "lab":
   cube(meshes,Vector3(0,-0.16,0),Vector3(16,0.3,12),Color("#35485c"))
-  cube(meshes,Vector3(0,1.4,-5.9),Vector3(16,3,0.15),Color("#43566d"))
+  cube(meshes,Vector3(0,1.4,-5.9),Vector3(16,3,0.15),Color("#43566d") if location == 0 else Color("#283951"))
   cube(meshes,Vector3(-7.9,1.4,0),Vector3(0.15,3,12),Color("#394c61"))
   for j in range(5):
    cube(meshes,Vector3(-6+j*3,1.6,-5.78),Vector3(2.1,1.2,0.06),Color("#182c40"))
@@ -223,6 +223,8 @@ func rebuild():
     for z in [-0.65,0.65]:
      cube(meshes,p+Vector3(x,0.4,z),Vector3(0.12,0.8,0.12),Color("#34465a"))
    pc(meshes,p+Vector3(0,0.9,0),i)
+   if cable:
+    cube(meshes,p+Vector3(0,0.91,-0.83),Vector3(0.06,0.05,0.6),Color("#1c222a"))
    cube(meshes,p+Vector3(0.82,0.92,-0.48),Vector3(0.38,0.04,0.32),Color("#27384b"))
    cube(meshes,p+Vector3(0.82,1.13,-0.48),Vector3(0.09,0.4,0.09),Color("#27384b"))
    cube(meshes,p+Vector3(0.82,1.48,-0.48),Vector3(0.75,0.52,0.09),Color("#192738"))
@@ -248,6 +250,7 @@ func _process(delta):
    mode = "evaluate"
    notice = "Training complete. Evaluate your AI!"
    save_game()
+   save_game()
    refresh()
 func button(t: String, action: Callable):
  var b = Button.new()
@@ -267,9 +270,9 @@ func refresh():
  if mode == "lab":
   focus = Vector3.ZERO
   distance = 15
-  button("Build PC",func(): change("pc"))
+  button("Build PC %d" % (station+1),func(): change("pc"))
   button("Parts shop",func(): change("shop"))
-  button("Connect power",connect_cable)
+  button("Disconnect power" if cable else "Connect power",connect_cable)
   button("Expand garage",func(): change("expand"))
   if pending: button("Evaluate AI",func(): change("evaluate"))
   button("Train AI",func(): change("train"))
@@ -280,7 +283,7 @@ func refresh():
   distance = 4
   for i in range(5):
    var j = i
-   button(names[i]+("  ON" if slots[station][i] else "  $%d" % prices[i]),func(): part(j))
+   button(names[i]+("  Installed" if slots[station][i] else ("  Install" if stock[i] > 0 else "  $%d" % prices[i])),func(): part(j))
   button("Power off" if powered[station] else "Power on",toggle_power)
  elif mode == "train":
   focus = Vector3.ZERO
@@ -318,6 +321,9 @@ func refresh():
  elif mode == "expand":
   button("Loft $250",func(): expand_lab(1))
   button("Data center $600",func(): expand_lab(2))
+  var place = Label.new()
+  place.text = ["Garage","Loft","Data center"][location]
+  panel.add_child(place)
  elif mode == "upgrade":
   button("Upgrade $50",upgrade)
   var stats = Label.new()
