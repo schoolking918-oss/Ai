@@ -113,18 +113,65 @@ func cube(parent: Node3D, pos: Vector3, size: Vector3, color: Color, glow := fal
  m.mesh = b
  parent.add_child(m)
  m.position = pos
+func cylinder(parent: Node3D, pos: Vector3, radius: float, height: float, color: Color, glow := false):
+ var m = MeshInstance3D.new()
+ var shape = CylinderMesh.new()
+ shape.top_radius = radius
+ shape.bottom_radius = radius
+ shape.height = height
+ shape.radial_segments = 16
+ var mat = StandardMaterial3D.new()
+ mat.albedo_color = color
+ mat.metallic = 0.35
+ if glow:
+  mat.emission_enabled = true
+  mat.emission = color
+  mat.emission_energy_multiplier = 0.7
+ shape.material = mat
+ m.mesh = shape
+ parent.add_child(m)
+ m.position = pos
+func fan(parent: Node3D, p: Vector3, r: float):
+ cylinder(parent,p,r,0.035,Color("#19232e"))
+ cylinder(parent,p+Vector3(0,0.024,0),r*0.82,0.018,Color("#38d9ed"),true)
+ for k in range(4):
+  var pivot = Node3D.new()
+  parent.add_child(pivot)
+  pivot.position = p+Vector3(0,0.045,0)
+  pivot.rotation.y = k*PI/2
+  cube(pivot,Vector3(r*0.38,0,0),Vector3(r*0.75,0.018,r*0.22),Color("#233345"))
+ cylinder(parent,p+Vector3(0,0.06,0),r*0.2,0.035,Color("#a8b9ca"))
 func pc(parent: Node3D, origin: Vector3, idx: int):
- var dark = Color("#34475d")
- cube(parent,origin+Vector3(0,0.05,0),Vector3(1.5,0.1,1.1),dark)
- cube(parent,origin+Vector3(-0.7,0.48,0),Vector3(0.08,0.85,1.1),dark)
- cube(parent,origin+Vector3(0,0.48,-0.5),Vector3(1.5,0.85,0.08),dark)
- var offsets = [Vector3(0,0.15,0),Vector3(-0.35,0.24,-0.22),Vector3(0.12,0.25,-0.2),Vector3(0,0.38,0.27),Vector3(0.45,0.22,-0.2)]
- var sizes = [Vector3(1.25,0.05,0.9),Vector3(0.3,0.15,0.3),Vector3(0.12,0.2,0.45),Vector3(0.95,0.22,0.2),Vector3(0.25,0.1,0.3)]
- for j in range(5):
-  if slots[idx][j]:
-   cube(parent,origin+offsets[j],sizes[j],colors[j])
+ var shell = Color("#253345")
+ var metal = Color("#62768b")
+ cube(parent,origin+Vector3(0,0.06,0),Vector3(1.65,0.12,1.2),shell)
+ cube(parent,origin+Vector3(-0.78,0.52,0),Vector3(0.08,0.9,1.2),metal)
+ cube(parent,origin+Vector3(0,0.52,-0.56),Vector3(1.6,0.9,0.08),shell)
+ for x in [-0.72,0.72]:
+  for z in [-0.5,0.5]:
+   cube(parent,origin+Vector3(x,0.51,z),Vector3(0.07,0.9,0.07),metal)
+ cube(parent,origin+Vector3(0,0.98,-0.52),Vector3(1.55,0.07,0.12),metal)
+ cube(parent,origin+Vector3(0,0.98,0.52),Vector3(1.55,0.07,0.12),metal)
+ if slots[idx][0]:
+  cube(parent,origin+Vector3(0,0.17,0),Vector3(1.42,0.07,0.99),Color("#286c60"))
+  for k in range(5):
+   cube(parent,origin+Vector3(-0.55+k*0.22,0.212,0.36),Vector3(0.12,0.018,0.12),Color("#c2a86a"))
+ if slots[idx][1]:
+  cube(parent,origin+Vector3(-0.37,0.26,-0.18),Vector3(0.36,0.13,0.36),Color("#c1cbd4"))
+  fan(parent,origin+Vector3(-0.37,0.35,-0.18),0.16)
+ if slots[idx][2]:
+  for k in range(2):
+   cube(parent,origin+Vector3(0.02+k*0.15,0.31,-0.2),Vector3(0.08,0.22,0.48),Color("#54468e"))
+   cube(parent,origin+Vector3(0.02+k*0.15,0.43,-0.2),Vector3(0.06,0.025,0.42),Color("#c18cff"),powered[idx])
+ if slots[idx][3]:
+  cube(parent,origin+Vector3(0,0.49,0.25),Vector3(1.27,0.22,0.3),Color("#283e56"))
+  for k in range(3):
+   fan(parent,origin+Vector3(-0.4+k*0.4,0.62,0.25),0.13)
+ if slots[idx][4]:
+  cube(parent,origin+Vector3(0.48,0.27,-0.25),Vector3(0.28,0.12,0.39),Color("#c3a15b"))
+  cube(parent,origin+Vector3(0.48,0.34,-0.25),Vector3(0.19,0.02,0.24),Color("#101923"))
  if powered[idx]:
-  cube(parent,origin+Vector3(0,0.9,-0.5),Vector3(1.3,0.04,0.08),Color("#46edda"),true)
+  cube(parent,origin+Vector3(0,0.99,0.53),Vector3(1.25,0.025,0.035),Color("#45f2d0"),true)
 func rebuild():
  for child in meshes.get_children():
   meshes.remove_child(child)
@@ -136,6 +183,9 @@ func rebuild():
   for j in range(5):
    cube(meshes,Vector3(-6+j*3,1.6,-5.78),Vector3(2.1,1.2,0.06),Color("#182c40"))
    cube(meshes,Vector3(-6+j*3,1.2,-5.72),Vector3(1.8,0.08,0.04),Color("#37cce5"),true)
+  for x in range(8):
+   for z in range(6):
+    cube(meshes,Vector3(-7+x*2,-0.003,-5+z*2),Vector3(1.97,0.025,1.97),Color("#3c5065") if (x+z)%2 == 0 else Color("#394c60"))
   for i in range(count):
    var p: Vector3 = positions[i]
    cube(meshes,p+Vector3(0,0.8,0),Vector3(2.4,0.16,1.7),Color("#667f94"))
@@ -143,6 +193,11 @@ func rebuild():
     for z in [-0.65,0.65]:
      cube(meshes,p+Vector3(x,0.4,z),Vector3(0.12,0.8,0.12),Color("#34465a"))
    pc(meshes,p+Vector3(0,0.9,0),i)
+   cube(meshes,p+Vector3(0.82,0.92,-0.48),Vector3(0.38,0.04,0.32),Color("#27384b"))
+   cube(meshes,p+Vector3(0.82,1.13,-0.48),Vector3(0.09,0.4,0.09),Color("#27384b"))
+   cube(meshes,p+Vector3(0.82,1.48,-0.48),Vector3(0.75,0.52,0.09),Color("#192738"))
+   cube(meshes,p+Vector3(0.82,1.48,-0.425),Vector3(0.65,0.41,0.015),Color("#267fa3") if powered[i] else Color("#142336"),powered[i])
+   cube(meshes,p+Vector3(0.78,0.92,0.38),Vector3(0.55,0.05,0.23),Color("#27384b"))
  else:
   cube(meshes,Vector3(0,-0.13,0),Vector3(3.5,0.2,2.8),Color("#566d83"))
   pc(meshes,Vector3(0,0,0),station)
