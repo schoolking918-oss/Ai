@@ -13,6 +13,7 @@ var slots := []
 var powered := []
 var training := 0.0
 var reward := 0
+var total_earned := 0
 var yaw := 0.65
 var distance := 13.0
 var focus := Vector3(0, 0, 0)
@@ -86,6 +87,7 @@ func save_game():
  f.set_value("game","powered",powered)
  f.set_value("game","training",training)
  f.set_value("game","reward",reward)
+ f.set_value("game","total_earned",total_earned)
  f.save("user://game.cfg")
 func load_game():
  var f = ConfigFile.new()
@@ -99,6 +101,7 @@ func load_game():
  powered = f.get_value("game","powered",powered)
  training = f.get_value("game","training",0.0)
  reward = f.get_value("game","reward",0)
+ total_earned = f.get_value("game","total_earned",0)
 func cube(parent: Node3D, pos: Vector3, size: Vector3, color: Color, glow := false):
  var m = MeshInstance3D.new()
  var b = BoxMesh.new()
@@ -206,11 +209,14 @@ func camera_update():
  cam.look_at(focus,Vector3.UP)
 func _process(delta):
  camera_update()
+ if mode == "train" and panel.has_node("TrainingProgress"):
+  panel.get_node("TrainingProgress").value = 15-training
  if training > 0:
   training -= delta
   if training <= 0:
    training = 0
    credits += reward
+   total_earned += reward
    runs += 1
    reward = 0
    notice = "Training complete!"
@@ -249,7 +255,15 @@ func refresh():
   focus = Vector3.ZERO
   distance = 5
   button("Training..." if training > 0 else "Start training",train)
-  button("Runs: %d" % runs,func(): pass)
+  var status = Label.new()
+  status.text = "Completed runs: %d" % runs
+  panel.add_child(status)
+  if training > 0:
+   var progress = ProgressBar.new()
+   progress.max_value = 15
+   progress.value = 15-training
+   progress.name = "TrainingProgress"
+   panel.add_child(progress)
  elif mode == "stations":
   for i in range(count):
    var j = i
@@ -257,6 +271,9 @@ func refresh():
   if count < 6: button("Add station $75",add_station)
  elif mode == "upgrade":
   button("Upgrade $50",upgrade)
+  var stats = Label.new()
+  stats.text = "Lab level: %d\nTraining runs: %d\nStations: %d" % [level,runs,count]
+  panel.add_child(stats)
  if mode != "lab": button("Back",func(): change("lab"))
  if notice != "":
   var l = Label.new()
@@ -291,7 +308,7 @@ func train():
  elif not powered[station]: notice = "Power on PC first"
  else:
   training = 15
-  reward = 40+5*(level-1)
+  reward = 40+5*(level-1)+10*(count-1)
   notice = "Training started"
  save_game()
  refresh()
