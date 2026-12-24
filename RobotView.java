@@ -36,13 +36,20 @@ public class RobotView extends View {
  if(parts[2])for(int i=0;i<2;i++)cube(x+.65f+i*.13f,y+.18f,z+.15f,.08f,.18f,.4f,colors[2]);
  if(parts[3])cube(x+.2f,y+.22f,z+.65f,.95f,.22f,.18f,colors[3]);
  if(parts[4])cube(x+1.05f,y+.18f,z+.2f,.25f,.09f,.3f,colors[4]);
+ if(parts[1])cube(x+.29f,y+.31f,z+.24f,.22f,.035f,.22f,0xff8195a5);
+ if(parts[3])for(int j=0;j<3;j++)cube(x+.3f+j*.29f,y+.44f,z+.67f,.15f,.025f,.12f,0xff213349);
+ if(parts[0])for(int j=0;j<4;j++)cube(x+.15f+j*.25f,y+.18f,z+.94f,.15f,.035f,.035f,0xffb2c5b4);
  if(power)cube(x+.1f,y+.95f,z,1.35f,.04f,.08f,0xff46edda);}
  void desk(float x,float z){cube(x,0,z,2.5f,.12f,1.7f,0xff667f94);cube(x+.1f,-.85f,z+.1f,.14f,.85f,.14f,0xff34465a);cube(x+2.15f,-.85f,z+1.35f,.14f,.85f,.14f,0xff34465a);pc(x+.45f,z+.25f,.12f);}
  void world(float w){setup(w*.42f,345,70*zoom,px,pz,ang);
  for(int i=-5;i<5;i++)for(int j=-5;j<5;j++)cube(i, -.95f,j,1,.04f,1,((i+j)&1)==0?0xff35485c:0xff304256);
  cube(-5,-.9f,-5,10,2.5f,.12f,0xff43566d);cube(-5,-.9f,-5,.12f,2.5f,10,0xff394c61);
  for(int i=0;i<4;i++){cube(-4.5f+i*2.4f,.2f,-4.85f,1.7f,1.1f,.04f,0xff182c40);cube(-4.4f+i*2.4f,.3f,-4.78f,1.5f,.08f,.02f,0xff37cce5);}
- desk(-1.2f,-1.8f);cube(-4.5f,-.9f,-3.8f,1.1f,.8f,1.1f,0xff53697c);cube(-4.35f,-.08f,-3.65f,.8f,.05f,.8f,0xff55d4eb);cube(2,-.9f,-2,1.2f,1.4f,1.2f,0xff27384c);for(int i=0;i<4;i++)cube(2.1f,-.6f+i*.3f,-.78f,1,.07f,.03f,0xff48bcd8);
+ desk(-1.2f,-1.8f);
+ cube(-3.8f,-.9f,1.1f,1.2f,.5f,1.1f,0xff4d6278);
+ cube(-3.7f,-.4f,1.2f,1,.08f,.9f,0xff69839a);
+ cube(2.4f,-.9f,1.2f,1.5f,.7f,1.1f,0xff465d73);
+ cube(2.5f,-.2f,1.3f,1.3f,.07f,.9f,0xff6b8197);cube(-4.5f,-.9f,-3.8f,1.1f,.8f,1.1f,0xff53697c);cube(-4.35f,-.08f,-3.65f,.8f,.05f,.8f,0xff55d4eb);cube(2,-.9f,-2,1.2f,1.4f,1.2f,0xff27384c);for(int i=0;i<4;i++)cube(2.1f,-.6f+i*.3f,-.78f,1,.07f,.03f,0xff48bcd8);
  flush();}
  protected void onDraw(Canvas canvas){c=canvas;long now=System.currentTimeMillis();if(walking!=0&&screen==0){float step=Math.min(.1f,(now-lastFrame)/1000f)*2;move(walking,step);}lastFrame=now;if(trainingEnd>0&&System.currentTimeMillis()>=trainingEnd){runs++;credits+=trainingTarget;trainingEnd=0;trainingTarget=0;save();toast("Training complete! Reward collected");}W=getWidth();H=getHeight();if(H==0)return;S=H/600f;float w=W/S;c.drawColor(0xff101a28);c.save();c.scale(S,S);hits.clear();
  rect(0,0,w,60,0xff1c2b3d,0);txt("BUILD AN AI",18,39,25,0xff71e5ff,true);txt("$ "+credits+"    LVL "+level,w-205,39,19,0xffffcf76,true);
