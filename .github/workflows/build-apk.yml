@@ -1,8 +1,11 @@
-name: Build Android APK
+name: Build Godot Android APK
 on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths:
+      - 'godot/**'
+      - '.github/workflows/build-apk.yml'
 permissions:
   contents: read
 jobs:
@@ -14,41 +17,40 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Prepare Android project
+      - uses: android-actions/setup-android@v3
+      - name: Install Android tools
         run: |
-          mkdir -p app/src/main/java/com/buildanai/game
-          cp MainActivity.java RobotView.java app/src/main/java/com/buildanai/game/
-          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
-          cat > settings.gradle <<'EOF'
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
-          rootProject.name = 'BuildAnAI'
-          include ':app'
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          keytool -genkeypair -keystore "$HOME/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - name: Install Godot and export templates
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip -q Godot_v4.4.1-stable_linux.x86_64.zip
+          mv Godot_v4.4.1-stable_linux.x86_64 godot-bin
+          chmod +x godot-bin
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          unzip -q Godot_v4.4.1-stable_export_templates.tpz -d templates
+          cp -r templates/templates/* "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+      - name: Configure Godot Android export
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
           EOF
-          cat > app/build.gradle <<'EOF'
-          plugins { id 'com.android.application' version '8.7.3' }
-          android {
-              namespace 'com.buildanai.game'
-              compileSdk 35
-              defaultConfig {
-                  applicationId 'com.buildanai.game'
-                  minSdk 23
-                  targetSdk 35
-                  versionCode 1
-                  versionName '1.0'
-              }
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-          }
-          EOF
-      - name: Compile APK
-        run: gradle :app:assembleDebug --stacktrace
+      - name: Import and export
+        run: |
+          mkdir -p build
+          ./godot-bin --headless --path godot --editor --import --quit
+          ./godot-bin --headless --path godot --export-debug Android "$PWD/build/BuildAnAI.apk"
+          test -s build/BuildAnAI.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: BuildAnAI-Android-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: BuildAnAI-Godot-Android-APK
+          path: build/BuildAnAI.apk
