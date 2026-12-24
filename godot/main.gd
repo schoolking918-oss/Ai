@@ -72,28 +72,79 @@ func _ready():
  var root = Control.new()
  ui.add_child(root)
  root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ root.mouse_filter = Control.MOUSE_FILTER_PASS
  var top = PanelContainer.new()
  root.add_child(top)
- top.position = Vector2(12,10)
- top.size = Vector2(360,42)
+ top.position = Vector2(18,14)
+ top.custom_minimum_size = Vector2(250,58)
+ var top_style = StyleBoxFlat.new()
+ top_style.bg_color = Color(0.07,0.08,0.09,0.88)
+ top_style.set_corner_radius_all(12)
+ top.add_theme_stylebox_override("panel",top_style)
  top.add_child(label)
+ label.add_theme_font_size_override("font_size",22)
+ label.add_theme_color_override("font_color",Color("#fff4df"))
+ var nav = HBoxContainer.new()
+ root.add_child(nav)
+ nav.set_anchors_preset(Control.PRESET_CENTER_TOP)
+ nav.position = Vector2(-215,16)
+ nav.add_theme_constant_override("separation",8)
+ make_nav(nav,"SHOP",func(): change("shop"))
+ make_nav(nav,"TERMINAL",func(): change("train"))
+ make_nav(nav,"BROWSER",func(): change("evaluate"))
  var side = PanelContainer.new()
  root.add_child(side)
  side.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
- side.offset_left = -260
- side.offset_right = -12
- side.offset_top = -205
- side.offset_bottom = 205
+ side.offset_left = -238
+ side.offset_right = -14
+ side.offset_top = -165
+ side.offset_bottom = 165
+ var side_style = StyleBoxFlat.new()
+ side_style.bg_color = Color(0.055,0.065,0.075,0.86)
+ side_style.set_corner_radius_all(14)
+ side.add_theme_stylebox_override("panel",side_style)
  side.add_child(panel)
+ panel.add_theme_constant_override("separation",7)
+ var task = PanelContainer.new()
+ root.add_child(task)
+ task.position = Vector2(18,110)
+ task.custom_minimum_size = Vector2(230,110)
+ var task_style=StyleBoxFlat.new()
+ task_style.bg_color=Color(0.98,0.86,0.58,0.96)
+ task_style.set_corner_radius_all(12)
+ task.add_theme_stylebox_override("panel",task_style)
+ var task_label=Label.new()
+ task_label.text="□  BUILD YOUR AI\nPick up parts, install them\nand start your first computer."
+ task_label.add_theme_color_override("font_color",Color("#332516"))
+ task_label.add_theme_font_size_override("font_size",17)
+ task_label.autowrap_mode=TextServer.AUTOWRAP_WORD
+ task.add_child(task_label)
  var hint = Label.new()
  root.add_child(hint)
  hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
- hint.offset_left = 15
- hint.offset_top = -38
- hint.text = "Drag to look | Move with arrows"
+ hint.offset_left = 18
+ hint.offset_top = -34
+ hint.text = "DRAG TO LOOK  •  USE THE D-PAD TO MOVE"
+ hint.add_theme_color_override("font_color",Color("#ffffff"))
+ hint.add_theme_font_size_override("font_size",14)
  add_move_controls(root)
  refresh()
+func make_nav(parent: HBoxContainer, caption: String, action: Callable):
+ var b=Button.new()
+ b.text=caption
+ b.custom_minimum_size=Vector2(112,48)
+ b.add_theme_font_size_override("font_size",15)
+ var normal=StyleBoxFlat.new()
+ normal.bg_color=Color(0.09,0.10,0.12,0.94)
+ normal.border_color=Color("#d5a52d")
+ normal.set_border_width_all(2)
+ normal.set_corner_radius_all(22)
+ b.add_theme_stylebox_override("normal",normal)
+ var hover=normal.duplicate()
+ hover.bg_color=Color("#d5a52d")
+ b.add_theme_stylebox_override("hover",hover)
+ b.pressed.connect(action)
+ parent.add_child(b)
 func save_game():
  var f = ConfigFile.new()
  f.set_value("game","credits",credits)
@@ -386,7 +437,16 @@ func _process(delta):
 func button(t: String, action: Callable):
  var b = Button.new()
  b.text = t
- b.custom_minimum_size.y = 38
+ b.custom_minimum_size.y = 40
+ b.add_theme_font_size_override("font_size",16)
+ var normal=StyleBoxFlat.new()
+ normal.bg_color=Color("#292b2c")
+ normal.set_corner_radius_all(8)
+ b.add_theme_stylebox_override("normal",normal)
+ var hover=normal.duplicate()
+ hover.bg_color=Color("#9b752d")
+ b.add_theme_stylebox_override("hover",hover)
+ b.add_theme_color_override("font_color",Color("#fff7e8"))
  panel.add_child(b)
  b.pressed.connect(action)
 func change(m: String):
