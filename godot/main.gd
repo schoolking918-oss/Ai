@@ -283,6 +283,14 @@ func button(t: String, action: Callable):
 func change(m: String):
  mode = m
  notice = ""
+ if m == "pc":
+  player_pos = positions[station]+Vector3(0,1.8,2.0)
+  yaw = 0
+  pitch = -0.35
+ elif m == "lab":
+  player_pos = Vector3(0,1.65,3.8)
+  yaw = 0
+  pitch = -0.08
  refresh()
 func refresh():
  for child in panel.get_children():
