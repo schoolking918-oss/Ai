@@ -50,6 +50,16 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
+      - name: Set explicit Android signing and SDK options
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          p = Path("godot/export_presets.cfg")
+          s = p.read_text()
+          s += '\nkeystore/debug="' + os.environ["HOME"] + '/debug.keystore"\nkeystore/debug_user="androiddebugkey"\nkeystore/debug_password="android"\nandroid_sdk_path=""\n'
+          p.write_text(s)
+          PY
       - name: Import and export
         run: |
           mkdir -p build
