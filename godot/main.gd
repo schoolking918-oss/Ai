@@ -209,46 +209,155 @@ func pc(parent: Node3D, origin: Vector3, idx: int):
   cube(parent,origin+Vector3(0.48,0.34,-0.25),Vector3(0.19,0.02,0.24),Color("#101923"))
  if powered[idx]:
   cube(parent,origin+Vector3(0,0.99,0.53),Vector3(1.25,0.025,0.035),Color("#45f2d0"),true)
+func rotated_cube(parent: Node3D, pos: Vector3, size: Vector3, color: Color, rot: Vector3):
+ var n = MeshInstance3D.new()
+ var b = BoxMesh.new()
+ b.size = size
+ var mat = StandardMaterial3D.new()
+ mat.albedo_color = color
+ mat.roughness = 0.72
+ b.material = mat
+ n.mesh = b
+ parent.add_child(n)
+ n.position = pos
+ n.rotation = rot
+ return n
+func wheel(parent: Node3D, p: Vector3, radius: float, tire: Color):
+ var n = MeshInstance3D.new()
+ var m = CylinderMesh.new()
+ m.top_radius = radius
+ m.bottom_radius = radius
+ m.height = 0.09
+ m.radial_segments = 32
+ var mat = StandardMaterial3D.new()
+ mat.albedo_color = tire
+ mat.roughness = 0.9
+ m.material = mat
+ n.mesh = m
+ parent.add_child(n)
+ n.position = p
+ n.rotation.x = PI/2
+ cylinder(parent,p, radius*0.83,0.095,Color("#aeb8bd"))
+ cylinder(parent,p, radius*0.1,0.12,Color("#45515a"))
+func make_bicycle(parent: Node3D, p: Vector3):
+ wheel(parent,p+Vector3(-0.85,0.48,0),0.48,Color("#171c20"))
+ wheel(parent,p+Vector3(0.85,0.48,0),0.48,Color("#171c20"))
+ var blue=Color("#2686c7")
+ rotated_cube(parent,p+Vector3(-0.38,0.85,0),Vector3(0.95,0.055,0.055),blue,Vector3(0,0,-0.52))
+ rotated_cube(parent,p+Vector3(0.37,0.85,0),Vector3(0.95,0.055,0.055),blue,Vector3(0,0,0.52))
+ rotated_cube(parent,p+Vector3(0,0.9,0),Vector3(0.78,0.055,0.055),blue,Vector3(0,0,0.7))
+ rotated_cube(parent,p+Vector3(-0.38,0.85,0),Vector3(0.85,0.05,0.05),blue,Vector3(0,0,0.9))
+ cylinder(parent,p+Vector3(-0.38,0.92,0),0.12,0.05,Color("#242a30"))
+ rotated_cube(parent,p+Vector3(0.85,1.05,0),Vector3(0.42,0.045,0.045),Color("#303b44"),Vector3(0,0,-0.5))
+ rotated_cube(parent,p+Vector3(0.85,1.2,0),Vector3(0.4,0.055,0.055),Color("#20272d"),Vector3(0,0,0))
+func make_bench(parent: Node3D):
+ var wood=Color("#96633d")
+ cube(parent,Vector3(0,1.05,-4.65),Vector3(5.6,0.16,1.0),wood)
+ for x in [-2.55,2.55]:
+  for z in [-4.98,-4.32]:
+   cube(parent,Vector3(x,0.52,z),Vector3(0.13,1.05,0.13),Color("#414b53"))
+ cube(parent,Vector3(0,0.18,-4.65),Vector3(5.3,0.12,0.75),Color("#59616a"))
+ # drawers and cabinet fronts
+ for x in [-1.9,-1.25,1.25,1.9]:
+  cube(parent,Vector3(x,0.78,-4.1),Vector3(0.56,0.42,0.08),Color("#53616b"))
+  cube(parent,Vector3(x,0.79,-4.045),Vector3(0.12,0.025,0.025),Color("#c0c6c9"))
+ # monitor and keyboard
+ cube(parent,Vector3(-0.45,1.55,-4.7),Vector3(1.0,0.68,0.08),Color("#17232d"))
+ cube(parent,Vector3(-0.45,1.55,-4.64),Vector3(0.88,0.55,0.018),Color("#1b5a72"),true)
+ cube(parent,Vector3(-0.45,1.18,-4.65),Vector3(0.12,0.25,0.12),Color("#4b555e"))
+ cube(parent,Vector3(-0.45,1.05,-4.4),Vector3(0.68,0.04,0.32),Color("#28343e"))
+ for x in range(12):
+  cube(parent,Vector3(-0.74+x*0.053,1.078,-4.4),Vector3(0.035,0.012,0.22),Color("#89949c"))
+ # open computer test bench and motherboard
+ cube(parent,Vector3(1.2,1.36,-4.65),Vector3(0.85,0.58,0.48),Color("#202b35"))
+ cube(parent,Vector3(1.2,1.4,-4.38),Vector3(0.68,0.46,0.025),Color("#26725e"))
+ for x in range(4):
+  cube(parent,Vector3(0.95+x*0.16,1.5,-4.35),Vector3(0.09,0.18,0.04),Color("#a8b5bf"))
+ # small tool drawers and red toolbox
+ cube(parent,Vector3(2.05,1.19,-4.05),Vector3(0.58,0.25,0.42),Color("#bd332b"))
+ cube(parent,Vector3(2.05,1.33,-4.05),Vector3(0.32,0.05,0.16),Color("#d8dce0"))
+func make_garage(parent: Node3D):
+ var floor=Color("#c9c5bc")
+ var wall=Color("#e6d8c2")
+ var wood=Color("#b78350")
+ # polished concrete floor with expansion joints
+ cube(parent,Vector3(0,-0.16,0),Vector3(16,0.3,13),floor)
+ for x in [-5.3,-1.8,1.8,5.3]:
+  cube(parent,Vector3(x,0.002,0),Vector3(0.018,0.008,12.8),Color("#aaa79f"))
+ for z in [-4.2,-0.2,3.8]:
+  cube(parent,Vector3(0,0.003,z),Vector3(15.8,0.008,0.018),Color("#aaa79f"))
+ # side and rear plaster walls
+ cube(parent,Vector3(0,1.85,-6.35),Vector3(16,3.7,0.22),wall)
+ cube(parent,Vector3(-7.9,1.85,0),Vector3(0.22,3.7,13),wall)
+ cube(parent,Vector3(7.9,1.85,0),Vector3(0.22,3.7,13),wall)
+ # timber plank ceiling
+ cube(parent,Vector3(0,3.68,0),Vector3(16,0.18,13),Color("#8b5b36"))
+ for x in range(32):
+  cube(parent,Vector3(-7.75+x*0.5,3.79,0),Vector3(0.035,0.035,12.9),Color("#70482e"))
+ for z in [-4.5,-1.2,2.2]:
+  cube(parent,Vector3(0,3.54,z),Vector3(2.7,0.08,0.32),Color("#fff5dc"),true)
+  cube(parent,Vector3(0,3.48,z),Vector3(2.9,0.04,0.4),Color("#c6b89f"))
+ # left wall window and sill
+ cube(parent,Vector3(-7.76,2.45,-1.8),Vector3(0.06,1.35,2.25),Color("#b7d8e5"),true)
+ for z in [-2.95,-0.65]:
+  cube(parent,Vector3(-7.69,2.45,z),Vector3(0.1,1.5,0.08),Color("#f5f0e7"))
+ cube(parent,Vector3(-7.68,2.45,-1.8),Vector3(0.1,0.08,1.35),Color("#f5f0e7"))
+ # wall outlet and cable
+ cube(parent,Vector3(7.75,1.65,-0.2),Vector3(0.05,0.42,0.34),Color("#f5f2e8"))
+ for x in [7.73,7.73]:
+  cylinder(parent,Vector3(x,1.68,-0.27),0.025,0.02,Color("#3a4148"))
+ # rear pegboard with tool silhouettes
+ cube(parent,Vector3(0,2.2,-6.18),Vector3(5.9,1.5,0.09),Color("#b68c62"))
+ for x in range(18):
+  for y in range(4):
+   cylinder(parent,Vector3(-2.75+x*0.32,1.68+y*0.32,-6.11),0.018,0.025,Color("#604b39"))
+ for i in range(7):
+  var x=-2.4+i*0.72
+  rotated_cube(parent,Vector3(x,2.22,-6.08),Vector3(0.055,0.62,0.05),Color("#d1d7d9"),Vector3(0,0,(i%3-1)*0.18))
+  cube(parent,Vector3(x+0.08,2.49,-6.08),Vector3(0.2,0.07,0.07),Color("#dc8738"))
+ # shelves at right wall, orange industrial rails
+ for x in [5.25,7.05]:
+  for z in [-5.9,-3.25]:
+   cube(parent,Vector3(x,1.65,z),Vector3(0.09,3.2,0.09),Color("#454c53"))
+ for h in [0.35,1.25,2.15,3.05]:
+  cube(parent,Vector3(6.15,h,-4.55),Vector3(2.0,0.11,2.8),Color("#d58a2e"))
+ # boxes on shelving
+ for i in range(3):
+  cube(parent,Vector3(5.75,2.48,-5.45+i*0.8),Vector3(0.72,0.48,0.58),Color("#e7e0d2"))
+  cube(parent,Vector3(6.55,2.48,-5.45+i*0.8),Vector3(0.55,0.48,0.58),Color("#d2d9dc"))
+ # workbench and tool wall
+ make_bench(parent)
+ # fridge / cabinet on left back
+ cube(parent,Vector3(-6.3,1.15,-5.45),Vector3(0.95,2.3,0.85),Color("#d8dedb"))
+ cube(parent,Vector3(-6.3,1.15,-4.99),Vector3(0.82,2.15,0.035),Color("#e9eeeb"))
+ cube(parent,Vector3(-6.0,1.3,-4.94),Vector3(0.035,0.65,0.035),Color("#8b969c"))
+ # bicycle against left wall
+ make_bicycle(parent,Vector3(-6.35,0.12,0.2))
+ # lawn mower body and wheels
+ cube(parent,Vector3(-4.2,0.36,-0.1),Vector3(1.15,0.32,0.82),Color("#269c67"))
+ for x in [-4.65,-3.75]:
+  for z in [-0.4,0.2]:
+   wheel(parent,Vector3(x,0.2,z),0.17,Color("#20252a"))
+ rotated_cube(parent,Vector3(-4.15,0.93,-0.48),Vector3(0.06,1.0,0.06),Color("#39464b"),Vector3(0.3,0,0))
+ # fire extinguisher
+ cylinder(parent,Vector3(-3.25,0.55,-4.95),0.16,0.65,Color("#c92d25"))
+ cube(parent,Vector3(-3.25,0.94,-4.95),Vector3(0.2,0.12,0.18),Color("#252b31"))
+ # paint buckets at right foreground
+ for i in range(2):
+  cylinder(parent,Vector3(6.65+i*0.72,0.3,4.7),0.28,0.55,Color("#e7e2d8"))
+  cylinder(parent,Vector3(6.65+i*0.72,0.57,4.7),0.29,0.045,Color("#d59b38"))
+ # PC station on bench
+ for i in range(count):
+  var p=Vector3(-0.2+(i%3)*1.55,1.14,-4.05+float(i/3)*0.9)
+  pc(parent,p,i)
+  cube(parent,p+Vector3(0.85,0.48,-0.08),Vector3(0.58,0.46,0.08),Color("#182630"))
+  cube(parent,p+Vector3(0.85,0.48,-0.025),Vector3(0.49,0.35,0.015),Color("#1b7c99") if powered[i] else Color("#111e2a"),powered[i])
+ # ambient shadow and warm lighting
 func rebuild():
  for child in meshes.get_children():
   meshes.remove_child(child)
   child.queue_free()
- if mode == "lab":
-  cube(meshes,Vector3(0,-0.16,0),Vector3(16,0.3,12),Color("#35485c"))
-  cube(meshes,Vector3(0,1.7,-5.9),Vector3(16,3.4,0.15),Color("#d3c2a5"))
-  cube(meshes,Vector3(-7.9,1.4,0),Vector3(0.15,3,12),Color("#c5b59b"))
-  for j in range(5):
-   cube(meshes,Vector3(-6+j*3,1.6,-5.78),Vector3(2.1,1.2,0.06),Color("#182c40"))
-   cube(meshes,Vector3(-6+j*3,1.2,-5.72),Vector3(1.8,0.08,0.04),Color("#37cce5"),true)
-  # Timber ceiling and overhead strip lights.
-  for k in range(16):
-   cube(meshes,Vector3(-7.5+k,3.5,0),Vector3(0.98,0.12,12),Color("#9b704b"))
-  for k in range(3):
-   cube(meshes,Vector3(-4+k*4,3.38,-1),Vector3(1.8,0.08,0.35),Color("#fff2d3"),true)
-  for k in range(4):
-   cube(meshes,Vector3(6.8,1.5,-4+k*2),Vector3(0.12,3,0.12),Color("#414b57"))
-  for h in [0.4,1.4,2.4]:
-   cube(meshes,Vector3(6.8,h,-1),Vector3(1.1,0.12,6.2),Color("#c87a29"))
-  for x in range(8):
-   for z in range(6):
-    cube(meshes,Vector3(-7+x*2,-0.003,-5+z*2),Vector3(1.97,0.025,1.97),Color("#b7b2a8") if (x+z)%2 == 0 else Color("#c0bbb1"))
-  for i in range(count):
-   var p: Vector3 = positions[i]
-   cube(meshes,p+Vector3(0,0.8,0),Vector3(2.4,0.16,1.7),Color("#667f94"))
-   for x in [-1,1]:
-    for z in [-0.65,0.65]:
-     cube(meshes,p+Vector3(x,0.4,z),Vector3(0.12,0.8,0.12),Color("#34465a"))
-   pc(meshes,p+Vector3(0,0.9,0),i)
-   if cable:
-    cube(meshes,p+Vector3(0,0.91,-0.83),Vector3(0.06,0.05,0.6),Color("#1c222a"))
-   cube(meshes,p+Vector3(0.82,0.92,-0.48),Vector3(0.38,0.04,0.32),Color("#27384b"))
-   cube(meshes,p+Vector3(0.82,1.13,-0.48),Vector3(0.09,0.4,0.09),Color("#27384b"))
-   cube(meshes,p+Vector3(0.82,1.48,-0.48),Vector3(0.75,0.52,0.09),Color("#192738"))
-   cube(meshes,p+Vector3(0.82,1.48,-0.425),Vector3(0.65,0.41,0.015),Color("#267fa3") if powered[i] else Color("#142336"),powered[i])
-   cube(meshes,p+Vector3(0.78,0.92,0.38),Vector3(0.55,0.05,0.23),Color("#27384b"))
- else:
-  cube(meshes,Vector3(0,-0.13,0),Vector3(3.5,0.2,2.8),Color("#566d83"))
-  pc(meshes,Vector3(0,0,0),station)
+ make_garage(meshes)
 func camera_update():
  cam.position = player_pos
  cam.rotation = Vector3(pitch,yaw,0)
