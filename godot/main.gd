@@ -25,7 +25,13 @@ var stock := [0,0,0,0,0]
 var questions := ["What stores temporary data?", "Which part renders graphics?", "What powers the computer?", "What stores files?", "What connects the components?"]
 var answers := ["RAM", "GPU", "Power supply", "Storage", "Motherboard"]
 var choices := [["RAM","GPU","Storage"],["CPU","GPU","RAM"],["Power supply","Storage","RAM"],["Storage","CPU","GPU"],["Motherboard","Fan","Monitor"]]
-var yaw := 0.65
+var player_pos := Vector3(0,1.65,3.8)
+var pitch := -0.08
+var move_forward := false
+var move_back := false
+var move_left := false
+var move_right := false
+var yaw := 0.0
 var distance := 13.0
 var focus := Vector3(0, 0, 0)
 var mode := "lab"
@@ -85,7 +91,8 @@ func _ready():
  hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
  hint.offset_left = 15
  hint.offset_top = -38
- hint.text = "Drag scene to orbit"
+ hint.text = "Drag to look | Move with arrows"
+ add_move_controls(root)
  refresh()
 func save_game():
  var f = ConfigFile.new()
@@ -208,14 +215,23 @@ func rebuild():
   child.queue_free()
  if mode == "lab":
   cube(meshes,Vector3(0,-0.16,0),Vector3(16,0.3,12),Color("#35485c"))
-  cube(meshes,Vector3(0,1.4,-5.9),Vector3(16,3,0.15),Color("#43566d") if location == 0 else Color("#283951"))
-  cube(meshes,Vector3(-7.9,1.4,0),Vector3(0.15,3,12),Color("#394c61"))
+  cube(meshes,Vector3(0,1.7,-5.9),Vector3(16,3.4,0.15),Color("#d3c2a5"))
+  cube(meshes,Vector3(-7.9,1.4,0),Vector3(0.15,3,12),Color("#c5b59b"))
   for j in range(5):
    cube(meshes,Vector3(-6+j*3,1.6,-5.78),Vector3(2.1,1.2,0.06),Color("#182c40"))
    cube(meshes,Vector3(-6+j*3,1.2,-5.72),Vector3(1.8,0.08,0.04),Color("#37cce5"),true)
+  # Timber ceiling and overhead strip lights.
+  for k in range(16):
+   cube(meshes,Vector3(-7.5+k,3.5,0),Vector3(0.98,0.12,12),Color("#9b704b"))
+  for k in range(3):
+   cube(meshes,Vector3(-4+k*4,3.38,-1),Vector3(1.8,0.08,0.35),Color("#fff2d3"),true)
+  for k in range(4):
+   cube(meshes,Vector3(6.8,1.5,-4+k*2),Vector3(0.12,3,0.12),Color("#414b57"))
+  for h in [0.4,1.4,2.4]:
+   cube(meshes,Vector3(6.8,h,-1),Vector3(1.1,0.12,6.2),Color("#c87a29"))
   for x in range(8):
    for z in range(6):
-    cube(meshes,Vector3(-7+x*2,-0.003,-5+z*2),Vector3(1.97,0.025,1.97),Color("#3c5065") if (x+z)%2 == 0 else Color("#394c60"))
+    cube(meshes,Vector3(-7+x*2,-0.003,-5+z*2),Vector3(1.97,0.025,1.97),Color("#b7b2a8") if (x+z)%2 == 0 else Color("#c0bbb1"))
   for i in range(count):
    var p: Vector3 = positions[i]
    cube(meshes,p+Vector3(0,0.8,0),Vector3(2.4,0.16,1.7),Color("#667f94"))
@@ -234,9 +250,15 @@ func rebuild():
   cube(meshes,Vector3(0,-0.13,0),Vector3(3.5,0.2,2.8),Color("#566d83"))
   pc(meshes,Vector3(0,0,0),station)
 func camera_update():
- cam.position = focus + Vector3(sin(yaw)*distance,distance*0.65,cos(yaw)*distance)
- cam.look_at(focus,Vector3.UP)
+ cam.position = player_pos
+ cam.rotation = Vector3(pitch,yaw,0)
 func _process(delta):
+ var direction = Vector3(float(move_right)-float(move_left),0,float(move_back)-float(move_forward))
+ if direction.length() > 0:
+  direction = direction.normalized().rotated(Vector3.UP,yaw)
+  player_pos += direction*delta*3.0
+  player_pos.x = clamp(player_pos.x,-7.2,7.2)
+  player_pos.z = clamp(player_pos.z,-5.2,5.2)
  camera_update()
  if mode == "train" and panel.has_node("TrainingProgress"):
   panel.get_node("TrainingProgress").value = 15-training
@@ -398,12 +420,38 @@ func upgrade():
  else: notice = "Not enough credits"
  save_game()
  refresh()
+func add_move_controls(root: Control):
+ var pad = GridContainer.new()
+ root.add_child(pad)
+ pad.columns = 3
+ pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+ pad.offset_left = 16
+ pad.offset_top = -132
+ pad.offset_right = 156
+ pad.offset_bottom = -42
+ for item in ["", "▲", "", "◀", "▼", "▶"]:
+  if item == "":
+   pad.add_child(Control.new())
+   continue
+  var b = Button.new()
+  b.text = item
+  b.custom_minimum_size = Vector2(44,40)
+  pad.add_child(b)
+  b.button_down.connect(func(): set_move(item,true))
+  b.button_up.connect(func(): set_move(item,false))
+func set_move(key: String, value: bool):
+ match key:
+  "▲": move_forward = value
+  "▼": move_back = value
+  "◀": move_left = value
+  "▶": move_right = value
 func _unhandled_input(event):
  if event is InputEventScreenTouch:
   dragging = event.pressed
   last = event.position
  elif event is InputEventScreenDrag and dragging:
   yaw -= event.relative.x*0.008
+  pitch = clamp(pitch-event.relative.y*0.008,-1.2,1.2)
  elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
   dragging = event.pressed
  elif event is InputEventMouseMotion and dragging:
