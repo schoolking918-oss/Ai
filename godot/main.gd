@@ -14,6 +14,17 @@ var powered := []
 var training := 0.0
 var reward := 0
 var total_earned := 0
+var generation := 1
+var location := 0
+var evaluation := 0
+var score := 0
+var pending := false
+var cable := false
+var carrying := -1
+var stock := [0,0,0,0,0]
+var questions := ["What stores temporary data?", "Which part renders graphics?", "What powers the computer?", "What stores files?", "What connects the components?"]
+var answers := ["RAM", "GPU", "Power supply", "Storage", "Motherboard"]
+var choices := [["RAM","GPU","Storage"],["CPU","GPU","RAM"],["Power supply","Storage","RAM"],["Storage","CPU","GPU"],["Motherboard","Fan","Monitor"]]
 var yaw := 0.65
 var distance := 13.0
 var focus := Vector3(0, 0, 0)
@@ -88,6 +99,14 @@ func save_game():
  f.set_value("game","training",training)
  f.set_value("game","reward",reward)
  f.set_value("game","total_earned",total_earned)
+ f.set_value("game","generation",generation)
+ f.set_value("game","location",location)
+ f.set_value("game","evaluation",evaluation)
+ f.set_value("game","score",score)
+ f.set_value("game","pending",pending)
+ f.set_value("game","cable",cable)
+ f.set_value("game","stock",stock)
+ f.set_value("game","carrying",carrying)
  f.save("user://game.cfg")
 func load_game():
  var f = ConfigFile.new()
@@ -102,6 +121,14 @@ func load_game():
  training = f.get_value("game","training",0.0)
  reward = f.get_value("game","reward",0)
  total_earned = f.get_value("game","total_earned",0)
+ generation = f.get_value("game","generation",1)
+ location = f.get_value("game","location",0)
+ evaluation = f.get_value("game","evaluation",0)
+ score = f.get_value("game","score",0)
+ pending = f.get_value("game","pending",false)
+ cable = f.get_value("game","cable",false)
+ stock = f.get_value("game","stock",stock)
+ carrying = f.get_value("game","carrying",-1)
 func cube(parent: Node3D, pos: Vector3, size: Vector3, color: Color, glow := false):
  var m = MeshInstance3D.new()
  var b = BoxMesh.new()
@@ -215,11 +242,11 @@ func _process(delta):
   training -= delta
   if training <= 0:
    training = 0
-   credits += reward
-   total_earned += reward
-   runs += 1
-   reward = 0
-   notice = "Training complete!"
+   pending = true
+   evaluation = 0
+   score = 0
+   mode = "evaluate"
+   notice = "Training complete. Evaluate your AI!"
    save_game()
    refresh()
 func button(t: String, action: Callable):
@@ -236,11 +263,15 @@ func refresh():
  for child in panel.get_children():
   panel.remove_child(child)
   child.queue_free()
- label.text = "BUILD AN AI    $%d    LVL %d" % [credits,level]
+ label.text = "BUILD AN AI    $%d    GEN %d" % [credits,generation]
  if mode == "lab":
   focus = Vector3.ZERO
   distance = 15
   button("Build PC",func(): change("pc"))
+  button("Parts shop",func(): change("shop"))
+  button("Connect power",connect_cable)
+  button("Expand garage",func(): change("expand"))
+  if pending: button("Evaluate AI",func(): change("evaluate"))
   button("Train AI",func(): change("train"))
   button("Stations",func(): change("stations"))
   button("Upgrades",func(): change("upgrade"))
@@ -269,6 +300,24 @@ func refresh():
    var j = i
    button("PC %d" % (i+1),func(): select_pc(j))
   if count < 6: button("Add station $75",add_station)
+ elif mode == "shop":
+  for i in range(5):
+   var j = i
+   button(names[i]+" $%d (stock %d)" % [prices[i],stock[i]],func(): buy_box(j))
+  if carrying >= 0: button("Deliver box",deliver_box)
+ elif mode == "evaluate":
+  if pending and evaluation < 5:
+   var q = Label.new()
+   q.text = "%d/5: %s" % [evaluation+1,questions[evaluation]]
+   q.autowrap_mode = TextServer.AUTOWRAP_WORD
+   panel.add_child(q)
+   for i in range(3):
+    var answer = choices[evaluation][i]
+    button(answer,func(): answer_question(answer))
+  else: button("Collect reward",collect_ai)
+ elif mode == "expand":
+  button("Loft $250",func(): expand_lab(1))
+  button("Data center $600",func(): expand_lab(2))
  elif mode == "upgrade":
   button("Upgrade $50",upgrade)
   var stats = Label.new()
@@ -288,6 +337,10 @@ func part(i: int):
   slots[station][i] = false
   credits += prices[i]
   notice = "Part removed"
+ elif stock[i] > 0:
+  stock[i] -= 1
+  slots[station][i] = true
+  notice = "Part installed"
  elif credits >= prices[i]:
   credits -= prices[i]
   slots[station][i] = true
@@ -299,12 +352,14 @@ func toggle_power():
  if powered[station] and training > 0:
   notice = "Training in progress"
  elif powered[station]: powered[station] = false
+ elif not cable: notice = "Connect power cable first"
  elif not slots[station].has(false): powered[station] = true
  else: notice = "Install all parts first"
  save_game()
  refresh()
 func train():
  if training > 0: notice = "Already training"
+ elif pending: notice = "Evaluate your AI first"
  elif not powered[station]: notice = "Power on PC first"
  else:
   training = 15
@@ -347,3 +402,61 @@ func _unhandled_input(event):
   dragging = event.pressed
  elif event is InputEventMouseMotion and dragging:
   yaw -= event.relative.x*0.008
+
+func connect_cable():
+ cable = not cable
+ if not cable:
+  for i in range(count): powered[i] = false
+  if training > 0:
+   training = 0
+   reward = 0
+ notice = "Power cable connected" if cable else "Power disconnected"
+ save_game()
+ refresh()
+func buy_box(i: int):
+ if carrying >= 0: notice = "Deliver your current box first"
+ elif credits >= prices[i]:
+  credits -= prices[i]
+  carrying = i
+  notice = "Carrying "+names[i]+" box"
+ else: notice = "Not enough credits"
+ save_game()
+ refresh()
+func deliver_box():
+ if carrying >= 0:
+  stock[carrying] += 1
+  carrying = -1
+  notice = "Box delivered to inventory"
+ save_game()
+ refresh()
+func answer_question(answer: String):
+ if not pending or evaluation >= 5: return
+ if answer == answers[evaluation]: score += 1
+ evaluation += 1
+ notice = "Evaluation finished" if evaluation == 5 else ""
+ save_game()
+ refresh()
+func collect_ai():
+ if not pending or evaluation < 5: return
+ var payout = int(reward * (0.5 + float(score)/10.0))
+ credits += payout
+ total_earned += payout
+ runs += 1
+ pending = false
+ reward = 0
+ generation += 1
+ notice = "AI graded %d/5. Earned $%d!" % [score,payout]
+ save_game()
+ refresh()
+func expand_lab(i: int):
+ var cost = 250 if i == 1 else 600
+ if i <= location: notice = "Already unlocked"
+ elif i == 2 and location < 1: notice = "Unlock loft first"
+ elif credits < cost: notice = "Not enough credits"
+ else:
+  credits -= cost
+  location = i
+  level += 1
+  notice = "New location unlocked!"
+ save_game()
+ refresh()
