@@ -354,6 +354,23 @@ func make_bicycle(parent: Node3D, p: Vector3):
  cylinder(parent,p+Vector3(-0.38,0.92,0),0.12,0.05,Color("#242a30"))
  rotated_cube(parent,p+Vector3(0.85,1.05,0),Vector3(0.42,0.045,0.045),Color("#303b44"),Vector3(0,0,-0.5))
  rotated_cube(parent,p+Vector3(0.85,1.2,0),Vector3(0.4,0.055,0.055),Color("#20272d"),Vector3(0,0,0))
+
+func add_generated_model(parent: Node3D, file_name: String, pos: Vector3, model_scale: Vector3, model_rotation: Vector3) -> bool:
+ var path = "res://assets/models/" + file_name + ".glb"
+ if not ResourceLoader.exists(path):
+  return false
+ var packed = load(path) as PackedScene
+ if packed == null:
+  return false
+ var instance = packed.instantiate() as Node3D
+ if instance == null:
+  return false
+ parent.add_child(instance)
+ instance.position = pos
+ instance.rotation_degrees = model_rotation
+ instance.scale = model_scale
+ return true
+
 func make_bench(parent: Node3D):
  var wood=Color("#96633d")
  cube(parent,Vector3(0,1.05,-4.65),Vector3(5.6,0.16,1.0),wood)
@@ -430,7 +447,8 @@ func make_garage(parent: Node3D):
   cube(parent,Vector3(5.75,2.48,-5.45+i*0.8),Vector3(0.72,0.48,0.58),Color("#e7e0d2"))
   cube(parent,Vector3(6.55,2.48,-5.45+i*0.8),Vector3(0.55,0.48,0.58),Color("#d2d9dc"))
  # workbench and tool wall
- make_bench(parent)
+ if not add_generated_model(parent,"build_an_ai_workbench",Vector3(0,0,-4.65),Vector3(3.1,1.2,1.2),Vector3(-90,0,0)):
+  make_bench(parent)
  # fridge / cabinet on left back
  cube(parent,Vector3(-6.3,1.15,-5.45),Vector3(0.95,2.3,0.85),Color("#d8dedb"))
  cube(parent,Vector3(-6.3,1.15,-4.99),Vector3(0.82,2.15,0.035),Color("#e9eeeb"))
@@ -453,9 +471,13 @@ func make_garage(parent: Node3D):
  # Detailed desktop tower builds, screens and loose GPU workpiece.
  for i in range(count):
   var p=Vector3(-1.65+(i%3)*1.65,1.08,-3.95+float(i/3)*0.85)
-  detailed_pc_case(parent,p)
-  detailed_gpu_box(parent,p+Vector3(0.9,0.18,-0.12))
- detailed_monitor(parent,Vector3(-0.45,1.28,-4.7))
+  if not add_generated_model(parent,"build_an_ai_pc_case",p,Vector3(2.8,1.6,2.2),Vector3(-90,90,0)):
+   detailed_pc_case(parent,p)
+  if i == 0:
+   if not add_generated_model(parent,"build_an_ai_gpu",p+Vector3(0.9,0.18,-0.12),Vector3(2.0,2.0,2.0),Vector3(-90,0,0)):
+    detailed_gpu_box(parent,p+Vector3(0.9,0.18,-0.12))
+ if not add_generated_model(parent,"build_an_ai_monitor",Vector3(-0.45,1.28,-4.7),Vector3(1.8,1.5,2.0),Vector3(-90,90,0)):
+  detailed_monitor(parent,Vector3(-0.45,1.28,-4.7))
  # ambient shadow and warm lighting
 func rebuild():
  for child in meshes.get_children():
