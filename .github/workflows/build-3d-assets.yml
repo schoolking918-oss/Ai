@@ -18,8 +18,10 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
       - name: Generate detailed game-ready GLB models
+        env:
+          PYTHONPATH: /usr/lib/python3/dist-packages
         run: blender --background --python assets3d/blender_models.py
       - name: Commit models safely
         run: |
