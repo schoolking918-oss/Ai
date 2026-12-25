@@ -1,4 +1,4 @@
-name: Generate high-detail 3D models
+name: Build and integrate free 3D models
 on:
   workflow_dispatch:
   push:
