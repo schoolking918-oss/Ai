@@ -1,6 +1,9 @@
 name: Build Godot Android APK
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Build and integrate free 3D models"]
+    types: [completed]
   push:
     branches: [main]
     paths:
@@ -10,6 +13,7 @@ permissions:
   contents: read
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
