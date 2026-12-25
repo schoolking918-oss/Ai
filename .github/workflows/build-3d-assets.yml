@@ -19,7 +19,7 @@ jobs:
       - name: Install ts23d
         run: bun add @developerz.ai/ts23d
       - name: Export game-ready GLB files (CPU only, no paid service)
-        run: bun build-assets.ts
+        run: bun assets3d/build-assets.ts
       - name: Commit models into Godot project
         run: |
           git config user.name "github-actions[bot]"
