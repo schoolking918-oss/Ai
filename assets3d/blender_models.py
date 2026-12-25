@@ -59,3 +59,86 @@ box("Lower shelf",(0,0,.25),(1.55,.58,.055),grain,.01); box("Front support",(0,-
 box("Drawer cabinet",(-.48,-.24,.64),(.55,.20,.30),dark,.01)
 for z in (.55,.64,.73): box("Drawer front",(-.48,-.347,z),(.51,.012,.075),silver,.004); box("Drawer pull",(-.48,-.36,z),(.13,.018,.012),black,.003)
 export("build_an_ai_workbench")
+
+
+# Extra details matching the four original Meshy design briefs.
+# Add a rear exhaust fan, front mesh perforations and rear I/O to the PC case.
+reset()
+box("Chassis", (0,0,.39), (.48,.48,.76), black,.025)
+box("Front fascia", (0,-.246,.39), (.445,.018,.72), dark,.016)
+for z in (.18,.39,.60): fan("Front intake",0,-.263,z,.105)
+# Fine perforated mesh represented by a dense grid of tiny dark perforations.
+meshmat=mat("Fine black front mesh",(.012,.018,.024),.25,.52)
+box("Front mesh backing",(0,-.275,.39),(.40,.004,.67),meshmat,.004)
+for ix in range(25):
+ for iz in range(39):
+  # sparse small circular perforations, kept light for mobile performance
+  x=-.19+ix*.0158; z=.075+iz*.0162
+  cyl("Mesh perforation",(x,-.278,z),.0018,.0012,black,(math.pi/2,0,0),8)
+box("Tempered glass side",(.247,0,.4),(.012,.425,.68),glass,.006)
+box("Motherboard tray",(.225,.02,.4),(.012,.36,.58),pcb,.004)
+box("PSU shroud",(.225,-.005,.12),(.025,.39,.13),dark,.006)
+box("GPU shroud",(.235,-.01,.30),(.025,.30,.075),dark,.006)
+for x in (-.09,0,.09): cyl("GPU fan",(x,0,.30),.035,.018,black,(0,math.pi/2,0),32)
+for z in (.48,.56): box("RGB RAM",(.24,-.04,z),(.025,.035,.14),violet,.004)
+box("CPU cooler",(.24,.11,.51),(.035,.12,.12),silver,.008)
+cyl("CPU fan",(.263,.11,.51),.048,.012,black,(0,math.pi/2,0))
+# Rear exhaust and rear motherboard I/O
+ring("Rear exhaust RGB", (0,.245,.60),.09,.009,cyan,(math.pi/2,0,0))
+cyl("Rear exhaust fan",(0,.245,.60),.075,.018,black,(math.pi/2,0,0))
+for i in range(5): box("Rear ventilation slot",(-.15+i*.075,.253,.20),(.045,.006,.012),silver,.002)
+box("Rear I/O panel",(.14,.253,.48),(.12,.008,.25),silver,.003)
+for i in range(6): box("Rear port",(.11+i*.012,.259,.48),(.006,.004,.018),black,.001)
+for x in (-.14,.14):
+ for y in (-.16,.16): box("Rubber foot",(x,y,.018),(.09,.10,.035),rubber,.008)
+box("Top ventilation",(0,0,.78),(.35,.34,.012),dark,.004)
+for i in range(7): box("Vent slot",(-.12+i*.04,0,.789),(.012,.25,.006),black,.001)
+box("Front IO",(0,-.26,.75),(.18,.012,.025),silver,.003)
+for x in (-.055,0,.055): cyl("Front USB port",(x,-.269,.75),.008,.004,black,(math.pi/2,0,0),16)
+export("build_an_ai_pc_case")
+# GPU: premium dark triple-fan card with heatsink edge, PCIe connector and I/O bracket.
+reset()
+box("GPU shroud",(0,0,0),(.92,.30,.10),black,.02)
+box("Backplate",(0,0,.057),(.88,.28,.018),dark,.01)
+for x in (-.29,0,.29): fan("Triple GPU fan",x,0,.075,.105)
+box("PCIe gold edge",(0,-.165,-.015),(.48,.018,.012),gold,.002)
+box("I/O bracket",(-.475,0,0),(.018,.29,.12),silver,.003)
+for i in range(13): box("Heatsink fin",(-.36+i*.06,.17,-.01),(.012,.08,.055),silver,.001)
+box("GPU light strip",(0,0,.07),(.15,.012,.008),cyan,.002)
+for i in range(4): box("Display port",(-.48,-.10+i*.055,-.015),(.006,.03,.025),black,.002)
+export("build_an_ai_gpu")
+# Monitor: flat 27-inch widescreen, thin bezel, stand/base, rear ventilation and cable ports.
+reset()
+box("Monitor body",(0,0,.43),(1,.07,.61),black,.02)
+box("Display",(0,-.039,.44),(.94,.008,.54),screen,.008)
+# Restrained cyan abstract glow accents on the display surface.
+for i in range(5):
+ o=box("Cyan screen glow",( -.30+i*.15,-.045,.40+i*.012),(.11,.002,.003),cyan,.001)
+ o.rotation_euler[1]=-.12
+box("Bottom bezel",(0,-.045,.125),(.99,.018,.045),dark,.004)
+box("Status LED",(.42,-.057,.125),(.018,.008,.008),cyan,.001)
+cyl("Webcam",(0,-.045,.745),.012,.012,silver,(math.pi/2,0,0),24)
+box("Stand neck",(0,.025,.055),(.075,.09,.24),silver,.008)
+box("Weighted base",(0,-.015,-.075),(.38,.27,.035),black,.01)
+box("Stand accent",(0,-.155,-.075),(.22,.008,.008),cyan,.001)
+for i in range(12): box("Rear ventilation",( -.40+i*.073,.037,.65),(.025,.008,.012),dark,.002)
+for i in range(3): box("Rear cable port",(.18+i*.055,.04,.22),(.025,.01,.018),silver,.002)
+export("build_an_ai_monitor")
+# Workbench: thick worn natural timber top, charcoal steel frame, shelf and one-side drawers.
+reset()
+box("Timber worktop",(0,0,.84),(1.8,.82,.085),wood,.02)
+for i in range(22): box("Wood grain",(-.84+i*.08,0,.885),(.003,.76,.002),grain,.001)
+# Subtle edge wear strips and grain knots.
+for x in (-.72,-.31,.22,.68): cyl("Wood knot",(x,-.18,.887),.012,.002,grain,(0,0,0),20)
+for x in (-.82,.82):
+ for y in (-.34,.34):
+  box("Steel leg",(x,y,.41),(.065,.065,.78),dark,.01)
+  box("Rubber foot",(x,y,.025),(.08,.08,.04),rubber,.006)
+box("Lower shelf",(0,0,.25),(1.55,.58,.055),grain,.01)
+box("Front support",(0,-.36,.72),(1.68,.045,.07),silver,.006)
+box("Rear support",(0,.36,.72),(1.68,.045,.07),silver,.006)
+box("Drawer cabinet",(-.48,-.24,.64),(.55,.20,.30),dark,.01)
+for z in (.55,.64,.73):
+ box("Drawer front",(-.48,-.347,z),(.51,.012,.075),silver,.004)
+ box("Drawer pull",(-.48,-.36,z),(.13,.018,.012),black,.003)
+export("build_an_ai_workbench")
