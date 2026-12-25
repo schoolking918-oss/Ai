@@ -260,6 +260,59 @@ func pc(parent: Node3D, origin: Vector3, idx: int):
   cube(parent,origin+Vector3(0.48,0.34,-0.25),Vector3(0.19,0.02,0.24),Color("#101923"))
  if powered[idx]:
   cube(parent,origin+Vector3(0,0.99,0.53),Vector3(1.25,0.025,0.035),Color("#45f2d0"),true)
+func detailed_pc_case(parent: Node3D, o: Vector3):
+ # Upright steel chassis with open glass side and individually modelled internals.
+ var steel=Color("#171d24")
+ var edge=Color("#46515b")
+ var glass=Color("#263d4b")
+ cube(parent,o+Vector3(0,0.78,0),Vector3(0.82,1.52,0.58),steel)
+ cube(parent,o+Vector3(0,0.78,0.305),Vector3(0.76,1.42,0.035),glass)
+ for x in [-0.39,0.39]:
+  cube(parent,o+Vector3(x,0.78,0.33),Vector3(0.035,1.5,0.045),edge)
+ for y in [0.05,1.51]:
+  cube(parent,o+Vector3(0,y,0.33),Vector3(0.8,0.035,0.045),edge)
+ # motherboard tray and board
+ cube(parent,o+Vector3(-0.08,0.82,0.23),Vector3(0.53,1.05,0.035),Color("#235b4c"))
+ cube(parent,o+Vector3(-0.08,0.92,0.205),Vector3(0.25,0.25,0.045),Color("#343d48"))
+ cube(parent,o+Vector3(-0.08,1.08,0.18),Vector3(0.17,0.035,0.035),Color("#b6c2c8"))
+ # RAM sticks with gold contacts
+ for x in [0.09,0.2]:
+  cube(parent,o+Vector3(x,1.12,0.17),Vector3(0.045,0.48,0.055),Color("#282d3e"))
+  cube(parent,o+Vector3(x,0.88,0.202),Vector3(0.04,0.012,0.012),Color("#d9b45e"))
+ # CPU cooler with radial fan blades
+ cube(parent,o+Vector3(-0.08,1.18,0.16),Vector3(0.27,0.26,0.08),Color("#8b969e"))
+ fan(parent,o+Vector3(-0.08,1.18,0.105),0.115)
+ # GPU body, triple fans and heatsink
+ cube(parent,o+Vector3(0.02,0.58,0.13),Vector3(0.64,0.18,0.15),Color("#202832"))
+ for x in [-0.19,0.02,0.23]:
+  fan(parent,o+Vector3(x,0.58,0.035),0.075)
+ # PSU shroud, front intake and rear exhaust
+ cube(parent,o+Vector3(0,0.16,0.17),Vector3(0.7,0.16,0.23),Color("#303a43"))
+ for x in [-0.22,0,0.22]:
+  var f=Node3D.new()
+  parent.add_child(f)
+  f.position=o+Vector3(x,0.78,0.36)
+  f.rotation.x=PI/2
+  fan(f,Vector3.ZERO,0.105)
+ # feet and front I/O
+ for x in [-0.3,0.3]:
+  cube(parent,o+Vector3(x,0.015,0),Vector3(0.16,0.04,0.5),Color("#080b0e"))
+ cube(parent,o+Vector3(0.26,1.49,0.34),Vector3(0.12,0.018,0.018),Color("#35d9e9"),true)
+func detailed_monitor(parent: Node3D, o: Vector3):
+ cube(parent,o+Vector3(0,0.62,0),Vector3(1.35,0.82,0.09),Color("#111820"))
+ cube(parent,o+Vector3(0,0.62,0.052),Vector3(1.24,0.7,0.018),Color("#102b3a"))
+ cube(parent,o+Vector3(0,0.62,0.064),Vector3(1.15,0.025,0.008),Color("#1b8196"),true)
+ cube(parent,o+Vector3(0,0.15,0),Vector3(0.12,0.42,0.12),Color("#424d56"))
+ cube(parent,o+Vector3(0,0.025,0.03),Vector3(0.55,0.05,0.32),Color("#303a43"))
+func detailed_gpu_box(parent: Node3D, o: Vector3):
+ cube(parent,o,Vector3(0.92,0.2,0.34),Color("#202832"))
+ for x in [-0.25,0.0,0.25]:
+  var f=Node3D.new()
+  parent.add_child(f)
+  f.position=o+Vector3(x,0.105,0.18)
+  f.rotation.x=PI/2
+  fan(f,Vector3.ZERO,0.085)
+ cube(parent,o+Vector3(0,0.11,-0.18),Vector3(0.82,0.025,0.025),Color("#4a5966"))
 func rotated_cube(parent: Node3D, pos: Vector3, size: Vector3, color: Color, rot: Vector3):
  var n = MeshInstance3D.new()
  var b = BoxMesh.new()
@@ -397,12 +450,12 @@ func make_garage(parent: Node3D):
  for i in range(2):
   cylinder(parent,Vector3(6.65+i*0.72,0.3,4.7),0.28,0.55,Color("#e7e2d8"))
   cylinder(parent,Vector3(6.65+i*0.72,0.57,4.7),0.29,0.045,Color("#d59b38"))
- # PC station on bench
+ # Detailed desktop tower builds, screens and loose GPU workpiece.
  for i in range(count):
-  var p=Vector3(-0.2+(i%3)*1.55,1.14,-4.05+float(i/3)*0.9)
-  pc(parent,p,i)
-  cube(parent,p+Vector3(0.85,0.48,-0.08),Vector3(0.58,0.46,0.08),Color("#182630"))
-  cube(parent,p+Vector3(0.85,0.48,-0.025),Vector3(0.49,0.35,0.015),Color("#1b7c99") if powered[i] else Color("#111e2a"),powered[i])
+  var p=Vector3(-1.65+(i%3)*1.65,1.08,-3.95+float(i/3)*0.85)
+  detailed_pc_case(parent,p)
+  detailed_gpu_box(parent,p+Vector3(0.9,0.18,-0.12))
+ detailed_monitor(parent,Vector3(-0.45,1.28,-4.7))
  # ambient shadow and warm lighting
 func rebuild():
  for child in meshes.get_children():
