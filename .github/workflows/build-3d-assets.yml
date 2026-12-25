@@ -1,4 +1,4 @@
-name: Build and integrate free 3D models
+name: Generate high-detail 3D models
 on:
   workflow_dispatch:
   push:
@@ -13,16 +13,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
-      - name: Install ts23d
-        run: bun add @developerz.ai/ts23d
-      - name: Export game-ready GLB files (CPU only, no paid service)
-        run: bun assets3d/build-assets.ts
-      - name: Commit models into Godot project
+          fetch-depth: 0
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Generate detailed game-ready GLB models
+        run: blender --background --python assets3d/blender_models.py
+      - name: Commit models safely
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add godot/assets/models/*.glb
-          git diff --cached --quiet || (git commit -m "Add generated 3D models to Godot game" && git push)
+          if ! git diff --cached --quiet; then
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
