@@ -142,3 +142,97 @@ for z in (.55,.64,.73):
  box("Drawer front",(-.48,-.347,z),(.51,.012,.075),silver,.004)
  box("Drawer pull",(-.48,-.36,z),(.13,.018,.012),black,.003)
 export("build_an_ai_workbench")
+
+
+# Full player garage environment: warm timber ceiling, plaster walls and concrete floor.
+reset()
+concrete=mat("Garage concrete",(.48,.47,.43),0,.88)
+plaster=mat("Warm beige plaster",(.72,.65,.53),0,.9)
+timber=mat("Ceiling timber",(.24,.12,.055),0,.78)
+timber_light=mat("Timber board",(.38,.22,.11),0,.8)
+steel=mat("Garage steel",(.09,.11,.12),.75,.35)
+shelf_orange=mat("Workshop safety orange",(.8,.31,.055),.25,.45)
+white=mat("Appliance enamel",(.76,.79,.76),.15,.3)
+windowglass=mat("Garage window glass",(.12,.28,.34),.1,.16,.25)
+toolmetal=mat("Tool steel",(.42,.48,.5),.8,.25)
+# Concrete slab and subtle expansion joints
+box("Continuous concrete floor",(0,-.12,0),(16,.24,13),concrete,.025)
+for x in (-5.3,-1.8,1.8,5.3): box("Floor expansion joint",(x,.005,0),(.012,.004,12.8),dark,.001)
+for z in (-4.2,-.2,3.8): box("Floor expansion joint",(0,.006,z),(15.8,.004,.012),dark,.001)
+# Three enclosed walls, open front for entry; garage opening frame at front
+box("Rear plaster wall",(0,1.9,-6.42),(16,3.8,.22),plaster,.015)
+box("Left plaster wall",(-7.92,1.9,0),(.22,3.8,13),plaster,.015)
+box("Right plaster wall",(7.92,1.9,0),(.22,3.8,13),plaster,.015)
+# Overhead roof and exposed timber planks
+box("Ceiling backing",(0,3.82,0),(16,.16,13),timber,.012)
+for x in range(33):
+ box("Ceiling timber plank",(-7.75+x*.485,3.92,0),(.46,.055,12.9),timber_light if x%3 else timber,.006)
+for z in (-5.7,-2.6,.7,4.0):
+ box("Ceiling cross beam",(0,3.69,z),(16,.18,.18),timber,.012)
+# Warm linear workshop ceiling lights
+for z in (-4.3,-.8,2.8):
+ box("LED light housing",(0,3.65,z),(2.6,.09,.24),white,.035)
+ box("LED diffuser",(0,3.595,z),(2.42,.025,.16),mat("Warm LED",(.98,.82,.58),0,.25,1.4),.018)
+# Garage front opening and segmented roll-up door, partially raised
+for x in (-6.9,6.9):
+ box("Garage door frame",(x,1.8,6.37),(.18,3.6,.18),steel,.012)
+box("Garage door header",(0,3.58,6.37),(13.9,.22,.18),steel,.012)
+box("Raised garage door panel",(0,2.65,6.27),(12.8,1.65,.10),white,.018)
+for y in (2.0,2.4,2.8,3.2):
+ box("Door horizontal seam",(0,y,6.215),(12.7,.018,.018),silver,.003)
+# Left wall window with frame and divider
+box("Window glass",(-7.78,2.45,-1.75),(.025,1.35,2.2),windowglass,.006)
+for y in (1.75,3.15): box("Window frame",(-7.70,y,-1.75),(.12,.07,2.34),white,.008)
+for z in (-2.91,-.59): box("Window frame",(-7.70,2.45,z),(.12,1.48,.07),white,.008)
+box("Window mullion",(-7.68,2.45,-1.75),(.13,1.32,.045),white,.004)
+# Back wall pegboard with holes and organized hanging hand tools
+box("Pegboard backing",(0,2.15,-6.27),(6.2,1.55,.09),timber_light,.008)
+for ix in range(19):
+ for iy in range(5):
+  cyl("Pegboard hole",(-2.85+ix*.315,1.58+iy*.285,-6.215),.018,.012,dark,(math.pi/2,0,0),12)
+for i in range(8):
+ x=-2.55+i*.72
+ box("Hanging screwdriver shaft",(x,2.17,-6.19),(.035,.48,.035),toolmetal,.004)
+ box("Screwdriver handle",(x,2.43,-6.19),(.10,.16,.075),shelf_orange,.025)
+# Heavy duty shelving on right side
+for x in (5.15,7.12):
+ for z in (-5.85,-3.25):
+  box("Shelf upright",(x,1.85,z),(.09,3.5,.09),steel,.01)
+for y in (.38,1.25,2.12,2.99):
+ box("Orange shelf beam",(6.14,y,-4.55),(2.0,.10,2.72),shelf_orange,.012)
+ box("Shelf deck",(6.14,y+.06,-4.55),(2.0,.055,2.72),steel,.008)
+# Cardboard and plastic storage bins on shelves
+for i in range(3):
+ z=-5.48+i*.83
+ box("Cardboard storage box",(5.63,2.42,z),(.66,.48,.58),wood,.018)
+ box("Box packing tape",(5.63,2.668,z),(.08,.008,.59),gold,.002)
+ box("Plastic parts bin",(6.55,2.42,z),(.72,.45,.56),white,.018)
+# Tall fridge / storage cabinet along left rear
+box("Workshop fridge",(-6.35,1.18,-5.45),(.96,2.36,.9),white,.035)
+box("Fridge door",(-6.35,1.18,-4.975),(.88,2.22,.035),silver,.018)
+box("Fridge handle",(-6.04,1.35,-4.94),(.035,.62,.035),steel,.008)
+# Fire extinguisher and safety bracket
+cyl("Fire extinguisher",(-3.2,.55,-5.98),.15,.66,mat("Extinguisher red",(.65,.035,.025),.2,.32),v=32)
+box("Extinguisher neck",(-3.2,.91,-5.98),(.15,.10,.15),steel,.008)
+box("Extinguisher bracket",(-3.2,.58,-6.12),(.38,.045,.06),steel,.008)
+# Paint tins and workshop supplies in foreground right
+for i in range(3):
+ x=5.7+i*.68
+ cyl("Paint bucket",(x,.29,4.8),.25,.52,white,v=40)
+ cyl("Paint bucket lid",(x,.56,4.8),.255,.035,silver,v=40)
+ box("Paint label",(x,.30,5.052),(.24,.17,.008),shelf_orange,.002)
+# Workbench model centered at back of garage, beneath pegboard
+# Compact workbench geometry integrated into the room.
+box("Workbench timber top",(0,1.04,-4.65),(5.6,.16,.98),wood,.025)
+for x in (-2.55,2.55):
+ for z in (-4.98,-4.32):
+  box("Workbench steel leg",(x,.52,z),(.13,1.05,.13),steel,.012)
+box("Workbench lower shelf",(0,.18,-4.65),(5.3,.12,.75),timber_light,.012)
+for x in (-1.9,-1.25,1.25,1.9):
+ box("Workbench drawer",(x,.78,-4.08),(.56,.42,.08),dark,.012)
+ box("Drawer pull",(x,.79,-4.025),(.12,.025,.025),silver,.004)
+# Wall-mounted power outlet and cable reel
+box("Power outlet",(7.78,1.58,-.25),(.045,.38,.30),white,.008)
+ring("Cable reel",(7.68,1.1,1.15),.22,.035,steel,(0,math.pi/2,0))
+cyl("Cable reel hub",(7.68,1.1,1.15),.08,.10,silver,(0,math.pi/2,0))
+export("build_an_ai_garage")
