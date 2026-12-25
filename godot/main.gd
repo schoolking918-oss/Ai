@@ -398,6 +398,19 @@ func make_bench(parent: Node3D):
  cube(parent,Vector3(2.05,1.19,-4.05),Vector3(0.58,0.25,0.42),Color("#bd332b"))
  cube(parent,Vector3(2.05,1.33,-4.05),Vector3(0.32,0.05,0.16),Color("#d8dce0"))
 func make_garage(parent: Node3D):
+ # Prefer the detailed Blender-built garage shell and workshop environment.
+ if add_generated_model(parent,"build_an_ai_garage",Vector3.ZERO,Vector3.ONE,Vector3.ZERO):
+  # Keep the existing playable PC stations and generated hardware inside the new room.
+  for i in range(count):
+   var p=Vector3(-1.65+(i%3)*1.65,1.08,-3.95+float(i/3)*0.85)
+   if not add_generated_model(parent,"build_an_ai_pc_case",p,Vector3(2.8,1.6,2.2),Vector3(-90,90,0)):
+    detailed_pc_case(parent,p)
+   if i == 0:
+    if not add_generated_model(parent,"build_an_ai_gpu",p+Vector3(0.9,0.18,-0.12),Vector3(2.0,2.0,2.0),Vector3(-90,0,0)):
+     detailed_gpu_box(parent,p+Vector3(0.9,0.18,-0.12))
+  if not add_generated_model(parent,"build_an_ai_monitor",Vector3(-0.45,1.28,-4.7),Vector3(1.8,1.5,2.0),Vector3(-90,90,0)):
+   detailed_monitor(parent,Vector3(-0.45,1.28,-4.7))
+  return
  var floor=Color("#c9c5bc")
  var wall=Color("#e6d8c2")
  var wood=Color("#b78350")
